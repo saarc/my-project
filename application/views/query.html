@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Asset Page</title>
+
+    <!-- 라이브러리 추가 bootstrap, js, icon + Jquery -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="mb-3 mt-5">
+        <!-- 제목 -->
+        <br />
+        <h2><i class="bi bi-wallet2"></i> Simple Asset 자산조회 페이지</h2>
+      </div>
+      <div class="mb-3">
+        <!-- 입력폼+버튼 -->
+        <label for="" class="form-label">사용자 인증서 ID: </label><br />
+        <input type="text" id="userid" class="form-control" /><br />
+        <label for="" class="form-label">자산 ID: </label><br />
+        <input type="text" id="assetid" class="form-control" /><br />
+
+        <br />
+        <button id="assetBtn" class="btn btn-outline-danger">자산조회</button>
+      </div>
+      <div class="mb-3">
+        <!-- 결과 -->
+        <p id="txResult"></p>
+      </div>
+    </div>
+  </body>
+  <script>
+    // 자산조회 버튼클릭시 이벤트 처리
+    $("#assetBtn").click(function () {
+      // 폼에서 데이터 가져오기
+      const userid = $("#userid").val();
+      const assetid = $("#assetid").val();
+
+      // AJAX로 웹서버 요청 응답
+      $.get("/asset", { userid, assetid }, function (data) {
+        // 응답을 결과표시
+        $("#userid").empty();
+        $("#assetid").empty();
+        $("#txResult").empty();
+
+        $("#txResult").append("Result : <b>" + data.result + "</b><br>");
+        if (data.result == "success") {
+          $("#txResult").append("Message : " + data.message + "<br>");
+          $("#txResult").append(
+            "Asset : " + JSON.stringify(data.asset) + "<br>"
+          );
+        } else $("#txResult").append("Error : " + data.error);
+      });
+    });
+  </script>
+</html>
