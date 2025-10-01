@@ -129,6 +129,60 @@ app.post("/user", async (req, res) => {
 });
 
 // 7. /asset POST라우팅
+app.post("/asset", async (req, res) => {
+  // 요청문서에서 파라미터 꺼내기
+  const userid = req.body.userid;
+  const assetid = req.body.assetid;
+  const color = req.body.color;
+  const size = req.body.size;
+  const owner = req.body.owner;
+  const value = req.body.value;
+
+  // 연결정보 객체화
+  const ccp = buildCCPOrg1();
+
+  // 웰렛 디렉토리 객체화
+  const wallet = await buildWallet(Wallets, walletPath);
+
+  // 리턴 오브젝트 선언
+  let return_obj = {};
+
+  // 게이트웨이 선언
+  const gateway = new Gateway();
+
+  try {
+    await gateway.connect(ccp, {
+      wallet,
+      identity: userid,
+      discovery: { enabled: true, asLocalhost: true },
+    });
+    const network = await gateway.getNetwork(channelName);
+    const contract = await network.getContract(cahincodeName);
+
+    //  submit
+    let result = await contract.submitTransaction(
+      "CreateAsset",
+      assetid,
+      color,
+      size,
+      owner,
+      value
+    );
+
+    // 성공시 응답하기
+    return_obj.result = "success";
+    return_obj.message = "Submit transaction excuted";
+    res.send(return_obj);
+  } catch (error) {
+    // 실패시 응답하기
+    console.error(`************ FAILED to run the application : ${error}`);
+    return_obj.result = "failed";
+    return_obj.error = `${error}`;
+    res.json(return_obj);
+  } finally {
+    gateway.disconnect();
+  }
+});
 
 // 8. /asset GET라우팅
 app.get("/asset", async (req, res) => {
@@ -178,7 +232,103 @@ app.get("/asset", async (req, res) => {
   }
 });
 
+// 8. /asset GET라우팅
+app.get("/asset/history", async (req, res) => {
+  // 요청문서에서 파라미터 꺼내기
+  const userid = req.query.userid;
+  const assetid = req.query.assetid;
+
+  // 연결정보 객체화
+  const ccp = buildCCPOrg1();
+
+  // 웰렛 디렉토리 객체화
+  const wallet = await buildWallet(Wallets, walletPath);
+
+  // 리턴 오브젝트 선언
+  let return_obj = {};
+
+  // 게이트웨이 선언
+  const gateway = new Gateway();
+
+  try {
+    await gateway.connect(ccp, {
+      wallet,
+      identity: userid,
+      discovery: { enabled: true, asLocalhost: true },
+    });
+    const network = await gateway.getNetwork(channelName);
+    const contract = await network.getContract(cahincodeName);
+
+    //  evaluate
+    let result = await contract.evaluateTransaction("GetAssetHistory", assetid);
+
+    // console.log(JSON.parse(result));
+
+    // 성공시 응답하기
+    return_obj.result = "success";
+    return_obj.message = "Evaluate transaction excuted";
+    return_obj.assets = JSON.parse(result);
+    res.send(return_obj);
+  } catch (error) {
+    // 실패시 응답하기
+    console.error(`************ FAILED to run the application : ${error}`);
+    return_obj.result = "failed";
+    return_obj.error = `${error}`;
+    res.json(return_obj);
+  } finally {
+    gateway.disconnect();
+  }
+});
+
 // 9. /asset/tx POST라우팅
+app.post("/asset/tx", async (req, res) => {
+  // 요청문서에서 파라미터 꺼내기
+  const userid = req.body.userid;
+  const assetid = req.body.assetid;
+  const newowner = req.body.newowner;
+
+  // 연결정보 객체화
+  const ccp = buildCCPOrg1();
+
+  // 웰렛 디렉토리 객체화
+  const wallet = await buildWallet(Wallets, walletPath);
+
+  // 리턴 오브젝트 선언
+  let return_obj = {};
+
+  // 게이트웨이 선언
+  const gateway = new Gateway();
+
+  try {
+    await gateway.connect(ccp, {
+      wallet,
+      identity: userid,
+      discovery: { enabled: true, asLocalhost: true },
+    });
+    const network = await gateway.getNetwork(channelName);
+    const contract = await network.getContract(cahincodeName);
+
+    //  submit
+    let result = await contract.submitTransaction(
+      "TransferAsset",
+      assetid,
+      newowner
+    );
+
+    // 성공시 응답하기
+    return_obj.result = "success";
+    return_obj.message = "Submit transaction excuted";
+    res.send(return_obj);
+  } catch (error) {
+    // 실패시 응답하기
+    console.error(`************ FAILED to run the application : ${error}`);
+    return_obj.result = "failed";
+    return_obj.error = `${error}`;
+    res.json(return_obj);
+  } finally {
+    gateway.disconnect();
+  }
+});
 
 // 6. 서버시작
 app.listen(port, () => {

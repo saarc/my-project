@@ -40,6 +40,10 @@
 
         <br />
         <button id="assetBtn" class="btn btn-outline-danger">자산조회</button>
+        &nbsp;
+        <button id="historyBtn" class="btn btn-outline-success">
+          이력조회
+        </button>
       </div>
       <div class="mb-3">
         <!-- 결과 -->
@@ -67,6 +71,34 @@
           $("#txResult").append(
             "Asset : " + JSON.stringify(data.asset) + "<br>"
           );
+        } else $("#txResult").append("Error : " + data.error);
+      });
+    });
+
+    // 이력조회 버튼클릭시 이벤트 처리
+    $("#historyBtn").click(function () {
+      // 폼에서 데이터 가져오기
+      const userid = $("#userid").val();
+      const assetid = $("#assetid").val();
+
+      // AJAX로 웹서버 요청 응답
+      $.get("/asset/history", { userid, assetid }, function (data) {
+        // 응답을 결과표시
+        $("#userid").empty();
+        $("#assetid").empty();
+        $("#txResult").empty();
+
+        $("#txResult").append("Result : <b>" + data.result + "</b><br>");
+        if (data.result == "success") {
+          for (let i = 0; i < data.assets.length; i++) {
+            $("#txResult").append("Tx ID: " + data.assets[i].txId + "<br>");
+            $("#txResult").append(
+              "Asset : " + JSON.stringify(data.assets[i].record) + "<br>"
+            );
+            $("#txResult").append(
+              "Timestamp: " + data.assets[i].timestamp + "<br><br>"
+            );
+          }
         } else $("#txResult").append("Error : " + data.error);
       });
     });
